@@ -37,6 +37,14 @@ KIND_KEYS = {
     "squig": {"amplitude": {"low", "mid", "high"}, "wavelength": {"short", "mid", "long"},
               "motion": {"drift", "music", "still"}, "thumb": {"bar", "dot", "none"}},
     "flat": {"thickness": {"thin", "mid", "thick"}, "stroke": {"solid", "dots", "dashes"}, "thumb": {"bar", "dot", "none"}, "color": {"solid", "grad"}},
+    "strands": {
+        "count": "int:2..4",
+        "amplitude": {"low", "mid", "high"},
+        "motion": {"drift", "music", "still"},
+        "thumb": {"bar", "dot", "none"},
+        "color": {"solid", "grad", "perStrand"},
+        "pinch": "bool",
+    },
 }
 TOP_KEYS = {"track", "colors", "baseline", "glow", "thumb", "emitter"}
 SPRITE_KEYS = {"image", "frames", "fps", "size", "anchor", "tint", "paused"}
@@ -152,8 +160,16 @@ def check_track(t) -> None:
             continue
         if k not in allowed:
             bad(f"seekbar.track.{k}", f"not a key of kind {kind}")
-        if v not in allowed[k]:
-            bad(f"seekbar.track.{k}", f"must be one of {sorted(allowed[k])}")
+        rule = allowed[k]
+        if rule == "bool":
+            if not isinstance(v, bool):
+                bad(f"seekbar.track.{k}", "must be a boolean")
+        elif isinstance(rule, str) and rule.startswith("int:"):
+            lo, hi = (int(x) for x in rule[4:].split(".."))
+            if not is_int(v) or not (lo <= v <= hi):
+                bad(f"seekbar.track.{k}", f"must be an integer {lo}..{hi}")
+        elif v not in rule:
+            bad(f"seekbar.track.{k}", f"must be one of {sorted(rule)}")
 
 
 def check_image_part(part: str, a: dict, files: dict, used: set, frames_ok: bool):
@@ -505,6 +521,12 @@ def selftest() -> None:
         ("bad stroke", edit(lambda p: p["seekbar"].update(track={"kind": "flat", "stroke": "wavy"})), {}, "seekbar.track.stroke"),
         ("stroke on bars", edit(lambda p: p["seekbar"].update(track={"kind": "bars", "stroke": "dots"})), {}, "seekbar.track.stroke"),
         ("rest on squig", edit(lambda p: p["seekbar"].update(track={"kind": "squig", "rest": "dim"})), {}, "seekbar.track.rest"),
+        ("strands count 1", edit(lambda p: p["seekbar"].update(track={"kind": "strands", "count": 1})), {}, "seekbar.track.count"),
+        ("strands count 5", edit(lambda p: p["seekbar"].update(track={"kind": "strands", "count": 5})), {}, "seekbar.track.count"),
+        ("strands count bool", edit(lambda p: p["seekbar"].update(track={"kind": "strands", "count": True})), {}, "seekbar.track.count"),
+        ("strands pinch string", edit(lambda p: p["seekbar"].update(track={"kind": "strands", "pinch": "yes"})), {}, "seekbar.track.pinch"),
+        ("strands bad color", edit(lambda p: p["seekbar"].update(track={"kind": "strands", "color": "height"})), {}, "seekbar.track.color"),
+        ("pinch on squig", edit(lambda p: p["seekbar"].update(track={"kind": "squig", "pinch": True})), {}, "seekbar.track.pinch"),
         ("short hex", edit(lambda p: p["seekbar"].update(colors={"primary": "#fff"})), {}, "seekbar.colors.primary"),
         ("bad role", edit(lambda p: p["seekbar"].update(colors={"secondary": "red"})), {}, "seekbar.colors.secondary"),
         ("baseline", edit(lambda p: p["seekbar"].update(baseline=0.95)), {}, "seekbar.baseline"),
@@ -553,6 +575,10 @@ def selftest() -> None:
     try:  # a valid thumb must pass, so the cases above fail for their own reason only
         validate("t", with_thumb(frames=2), {"assets/t.png": _png(8, 8)})
         validate("t", emitter(), dict(img))
+        validate("t", edit(lambda p: p["seekbar"].update(track={
+            "kind": "strands", "count": 3, "amplitude": "high",
+            "motion": "music", "thumb": "dot", "color": "perStrand", "pinch": True,
+        })), {})
     except Problem as e:
         failed.append(f"valid manifest refused: {e}")
     fixtures = lottie_fixtures(failed)
