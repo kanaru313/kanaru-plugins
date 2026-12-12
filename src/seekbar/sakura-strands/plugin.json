@@ -5,7 +5,7 @@
     "slug": "sakura-strands",
     "name": "Dải anh đào",
     "description": "Ba sợi lụa hồng phấn trôi êm, thu gom qua cánh hoa đào cùng những cánh hoa khẽ rơi.",
-    "version": 1,
+    "version": 2,
     "author": "hilody",
     "license": "CC0-1.0"
   },
@@ -25,9 +25,10 @@
     },
     "glow": 5,
     "thumb": {
-      "image": "assets/petal.png",
-      "size": [20, 20],
-      "tint": "primary"
+      "image": "assets/blossom_thumb.png",
+      "frames": 16,
+      "fps": 10,
+      "size": [24, 24]
     },
     "emitter": {
       "image": "assets/petal.png",

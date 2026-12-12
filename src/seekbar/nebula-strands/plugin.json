@@ -5,7 +5,7 @@
     "slug": "nebula-strands",
     "name": "Tinh vân",
     "description": "Bốn sợi sóng đổi sắc từng sợi gom qua ngôi sao phát sáng cùng bụi sao lấp lánh.",
-    "version": 1,
+    "version": 2,
     "author": "hilody",
     "license": "CC0-1.0"
   },
@@ -25,19 +25,20 @@
     },
     "glow": 12,
     "thumb": {
-      "image": "assets/star.png",
-      "size": [22, 22],
-      "tint": "primary"
+      "image": "assets/star_thumb.png",
+      "frames": 16,
+      "fps": 12,
+      "size": [28, 28]
     },
     "emitter": {
-      "image": "assets/star.png",
+      "image": "assets/sparkle.png",
       "tint": "secondary",
-      "size": [12, 12],
-      "rate": 3.0,
+      "size": [14, 14],
+      "rate": 3.2,
       "life": [1.0, 2.0],
       "velocity": {
-        "x": [-32, -8],
-        "y": [-24, 24]
+        "x": [-28, -6],
+        "y": [-22, 18]
       },
       "spin": [-90, 90],
       "fade": true

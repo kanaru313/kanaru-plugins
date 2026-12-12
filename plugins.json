@@ -739,7 +739,7 @@
     {
       "slug": "nebula-strands",
       "name": "Tinh vân",
-      "version": 1,
+      "version": 2,
       "apiVersion": 1,
       "type": "seekbar",
       "hosts": [],
@@ -1063,7 +1063,7 @@
     {
       "slug": "sakura-strands",
       "name": "Dải anh đào",
-      "version": 1,
+      "version": 2,
       "apiVersion": 1,
       "type": "seekbar",
       "hosts": [],
